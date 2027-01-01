@@ -83,7 +83,10 @@
     {{ wtf.render_field(form.password2, form_type="horizontal", horizontal_columns=('sm', 2, 5)) }}
     {{ wtf.render_field(form.force_password_change, form_type="horizontal", horizontal_columns=('sm', 2, 5)) }}
     {% if form.totp_enabled %}
-      {{ wtf.render_field(form.totp_secret, form_type="horizontal", horizontal_columns=('sm', 2, 5)) }}
+      {{ wtf.render_field(form.totp_secret, form_type="horizontal", horizontal_columns=('sm', 2, 5), autocomplete="new-password") }}
+      {% if form.totp_secret_set %}
+        {{ wtf.render_field(form.totp_secret_reset, form_type="horizontal", horizontal_columns=('sm', 2, 5)) }}
+      {% endif %}
     {% endif %}
     {{ wtf.render_field(form.last_sign_in_at, form_type="horizontal", horizontal_columns=('sm', 2, 5), disabled=True) }}
     {{ wtf.render_field(form.failed_sign_in_count, form_type="horizontal", horizontal_columns=('sm', 2, 5)) }}

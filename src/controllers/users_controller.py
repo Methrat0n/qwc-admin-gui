@@ -90,6 +90,7 @@ class UsersController(Controller):
 
         # show TOTP fields?
         form.totp_enabled = self.handler().config().get("totp_enabled")
+        form.totp_secret_set = bool(resource is not None and resource.totp_secret)
 
         with self.session() as session:
             self.update_form_collection(
@@ -140,10 +141,12 @@ class UsersController(Controller):
         totp_enabled = self.handler().config().get("totp_enabled")
 
         if totp_enabled:
-            if form.totp_secret.data:
-                user.totp_secret = form.totp_secret.data
-            else:
+            if form.totp_secret_reset.data:
+                # user sets up TOTP again on next sign in
                 user.totp_secret = None
+            elif form.totp_secret.data:
+                user.totp_secret = form.totp_secret.data
+            # else keep the current TOTP secret
 
         # update user info
         if form.user_info.data:
