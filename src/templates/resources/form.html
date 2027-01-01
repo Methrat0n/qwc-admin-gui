@@ -8,10 +8,24 @@
   $(function() {
     var updateNameChoices = function(clearValue = true) {
         var name_choices = {{ form.name_choices | tojson }};
+        var name_suggestions = {{ form.name_suggestions | tojson }};
         // get selected resource type
         var resource_type = $('#type').find('option:selected').val();
 
         var choices = name_choices[resource_type] || [];
+
+        // offer known names as suggestions in the free-text field
+        var suggestions = choices.length > 0 ? [] : (name_suggestions[resource_type] || []);
+        var datalist = $('#name-suggestions');
+        datalist.empty();
+        suggestions.forEach(function (suggestion) {
+            $('<option>').attr('value', suggestion).appendTo(datalist);
+        });
+        if (suggestions.length > 0) {
+          $('#name').attr('list', 'name-suggestions');
+        } else {
+          $('#name').removeAttr('list');
+        }
 
         var name_choices = $('#name-options');
         name_choices.empty();
@@ -92,6 +106,7 @@
     // initialize
     $('#name').parent().css('position', 'relative');
     $('#name').parent().append($('<select>', {'id': 'name-options', 'class': 'form-select'}));
+    $('#name').parent().append($('<datalist>', {'id': 'name-suggestions'}));
 
 
     $('#type').change(updateNameChoices);

@@ -25,6 +25,8 @@ class ResourceForm(FlaskForm):
         ]
     """
     parent_choices = []  # noqa: RUF012
+    # known names offered as suggestions for the name field, by resource type
+    name_suggestions = {}  # noqa: RUF012
 
     submit = SubmitField(i18n('interface.common.form_submit'))
 

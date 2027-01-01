@@ -7,6 +7,7 @@ from urllib.parse import urljoin
 import requests
 from flask import abort, flash, redirect, render_template, request, url_for
 from flask import session as flask_session
+from qwc_services_core.runtime_config import RuntimeConfig
 from sqlalchemy.exc import IntegrityError, InternalError
 from sqlalchemy.ext.declarative import DeclarativeMeta
 from sqlalchemy.orm import joinedload
@@ -386,6 +387,17 @@ class ResourcesController(Controller):
             if hasattr(r, "choices"):
                 form.name_choices[r.name] = r.choices
 
+        # suggestions for the free-text name field, by resource type
+        form.name_suggestions = {}
+        if any(t.name == 'viewer_task' for t in resource_types):
+            used = {
+                r.name for r in resources
+                if r.type == 'viewer_task' and (resource is None or r.id != resource.id)
+            }
+            form.name_suggestions['viewer_task'] = [
+                name for name in self.viewer_task_names() if name not in used
+            ]
+
         # set choices for parent select field
         form.parent_id.choices = [(0, i18n('interface.common.select'))] + [
             (r.id, f"{r.type}: {r.name}") for r in resources
@@ -411,6 +423,55 @@ class ResourcesController(Controller):
             group['options'].append((r.id, r.name))
 
         return form
+
+    def viewer_task_names(self):
+        """Return the viewer task names of the map viewer config of the tenant,
+        or an empty list if it cannot be read.
+        """
+        path = RuntimeConfig.config_file_path('mapViewer', self.handler().tenant)
+        try:
+            with open(path, encoding='utf-8') as fh:
+                config = json.load(fh)
+            qwc2_config = config.get('resources', {}).get('qwc2_config', {}).get('config', {})
+        except Exception as e:
+            self.logger.debug(f"No viewer task names from '{path}': {e}")
+            return []
+        return self.viewer_task_names_from_config(qwc2_config)
+
+    @staticmethod
+    def viewer_task_names_from_config(qwc2_config):
+        """Return the sorted names a viewer task resource can have to hide an
+        entry of the map viewer, as the map viewer filters them: plugin
+        names, task and mode of TaskButton plugins, and key and mode of
+        menu and toolbar items.
+
+        :param obj qwc2_config: QWC2 config.json
+        """
+        names = set()
+
+        def add_items(items):
+            for item in items or []:
+                if not isinstance(item, dict):
+                    continue
+                if item.get('key'):
+                    names.add(item['key'] + item.get('mode', ''))
+                add_items(item.get('subitems'))
+
+        plugins = qwc2_config.get('plugins', {})
+        for section in ('common', 'mobile', 'desktop'):
+            for plugin in plugins.get(section, []) or []:
+                if not isinstance(plugin, dict) or not plugin.get('name'):
+                    continue
+                cfg = plugin.get('cfg') or {}
+                if plugin['name'] == 'TaskButton':
+                    if cfg.get('task'):
+                        names.add(cfg['task'] + cfg.get('mode', ''))
+                else:
+                    names.add(plugin['name'])
+                add_items(cfg.get('menuItems'))
+                add_items(cfg.get('toolbarItems'))
+
+        return sorted(names, key=str.lower)
 
     def create_import_form(self):
         """Return form with fields loaded from DB.
