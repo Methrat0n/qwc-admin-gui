@@ -166,6 +166,7 @@
       "form_password": "Password",
       "form_password_repeat": "Repeat Password",
       "form_totp": "TOTP secret",
+      "form_totp_reset": "Reset TOTP secret (TOTP is set up again on next sign in)",
       "groups_roles": "Groups and roles",
       "mail_subject": "Your access to {}",
       "new_user": "New user",

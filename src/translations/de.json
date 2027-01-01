@@ -165,6 +165,7 @@
       "form_password": "Passwort",
       "form_password_repeat": "Passwort wiederholen",
       "form_totp": "TOTP Geheimniss",
+      "form_totp_reset": "TOTP Geheimnis zurücksetzen (TOTP wird bei der nächsten Anmeldung neu eingerichtet)",
       "groups_roles": "Gruppen und Rollen",
       "mail_subject": "Ihr Zugang zu {}",
       "new_user": "Neuer Benutzer",

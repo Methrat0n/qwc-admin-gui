@@ -158,6 +158,7 @@
     "interface.users.form_password",
     "interface.users.form_password_repeat",
     "interface.users.form_totp",
+    "interface.users.form_totp_reset",
     "interface.users.groups_roles",
     "interface.users.mail_subject",
     "interface.users.new_user",

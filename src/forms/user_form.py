@@ -33,9 +33,14 @@ class UserForm(FlaskForm):
         i18n('interface.users.form_password_repeat'), validators=[EqualTo('password')])
     force_password_change = BooleanField(i18n('interface.users.force_password_change'))
     totp_enabled = False
-    totp_secret = StringField(
+    # set if the user already has a TOTP secret
+    totp_secret_set = False
+    # NOTE: like the password, the current TOTP secret is never sent to the
+    #       browser; leave empty to keep it
+    totp_secret = PasswordField(
         i18n('interface.users.form_totp'), validators=[Optional(), Length(max=128)]
     )
+    totp_secret_reset = BooleanField(i18n('interface.users.form_totp_reset'))
     last_sign_in_at = StringField(i18n('interface.users.form_last_sign_in'), validators=[Optional()])
     failed_sign_in_count = IntegerField(
         i18n('interface.users.form_failed_login'),
